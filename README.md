@@ -1,26 +1,31 @@
-# Phát hiện khẩu trang trong ảnh
+# Face Mask Detection
 
-Giải nén và mở Terminal trong thư mục chứa app.py. Dùng Python 3.11 hoặc 3.12, nên tạo môi trường ảo riêng.
+A PyTorch object detector that finds faces in an image and labels each one as `with_mask` or `without_mask`. The included weights let you run the web app on a CPU without training the model or downloading the dataset.
 
-## Chạy ngay trên CPU
+## Demo
 
-    python -m pip install -r requirements.txt
-    python app.py
+[![Four detected faces with two green boxes and two red boxes](samples/maksssksksss526_pred.jpg)](demo/Demo_Mask_Detection.mp4)
 
-Mở http://127.0.0.1:8501 trên cùng máy. Chọn ảnh, nhấn **Phân tích ảnh**. M (xanh) là with_mask, N (đỏ) là without_mask. Số cạnh nhãn là điểm mô hình. Chọn **Tải ảnh kết quả** để lưu. Ctrl+C để dừng. Có thể dùng ảnh trong samples. Trọng số best.pt đã kèm theo. Ứng dụng chỉ lắng nghe trên máy cục bộ. Không dùng để ra quyết định về cá nhân.
+[Watch the demo (MP4, 38 seconds)](demo/Demo_Mask_Detection.mp4)
 
-## Tái lập thí nghiệm
+## How to Run
 
-Tải [MaskFaceDataset.zip](https://drive.google.com/file/d/1nng7lMDXqTT4Hrmje0BCSf5nq-9jc3QF/view?usp=sharing) vào thư mục này, giữ nguyên ZIP. MD5 của bản đã dùng là 64b8f1d3036f3445557a8619f0400f6e. Chạy trong một bản sao của dự án để giữ nguyên trọng số và kết quả gốc.
+Use Python 3.11 or 3.12. Open a terminal in the folder containing `app.py` and run:
 
-    python prepare.py MaskFaceDataset.zip
-    python model.py > train.log
-    python evaluate.py
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
 
-Muốn đánh giá trọng số kèm sẵn thì bỏ qua lệnh thứ hai. Tập train/val/test lưu trong split.json, tọa độ xyxy theo ảnh cache cạnh dài 384 px, 0 = with_mask, 1 = without_mask. Mỗi dòng train.log gồm epoch, loss train, loss val và giây. Sai số có thể thay đổi theo thư viện, phần cứng và phép tính song song.
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501), upload a JPG or PNG under 12 MB, and click **Phân tích ảnh** (Analyze image).
 
-val.json và test.json chứa các dòng [mã ảnh, danh sách nhãn, danh sách dự đoán]. Dự đoán gồm [x1,y1,x2,y2,lớp,điểm] từ ngưỡng 0,03. metrics.json chứa ngưỡng được chọn và kết quả hai lớp. AP tính theo 101 mức recall với phép ghép tham lam theo điểm, giới hạn 100 hộp/ảnh. Chỉ so sánh trực tiếp với phép đo cùng quy trình.
+## Results
 
-Ảnh thử lấy từ tập test, chưa dùng để cập nhật trọng số. Ảnh ngoài bộ dữ liệu có thể khác đáng kể. Mô hình không có lớp đeo sai hoặc lớp chưa xác định.
+At the default threshold of **0.46**, the first demo image shows **2 faces with masks** (green) and **2 without masks** (red).
 
-Chạy thêm `python examples.py` để tạo lại ba cặp ảnh minh họa sau đánh giá. Lệnh `python smoke.py` khởi động máy chủ tạm thời và đối chiếu ba ảnh trả về với kết quả mẫu, cần cổng 8501 còn trống. Mô hình chọn epoch 37/40. Phiên bản thử nghiệm dùng Python 3.12, PyTorch 2.8.0 CPU, OpenCV 4.12.0, NumPy 2.3.5. Tệp requirements dùng NumPy 2.2.6 để phù hợp ràng buộc cài đặt OpenCV qua pip.
+On 113 test images, the model achieved **67.9% mAP@0.50**.
+
+| Class | Precision | Recall | F1 score |
+| --- | ---: | ---: | ---: |
+| `with_mask` | 71.4% | 81.3% | 76.0% |
+| `without_mask` | 65.7% | 46.5% | 54.4% |
