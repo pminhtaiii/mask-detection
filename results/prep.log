@@ -1,0 +1,7 @@
+Duplicate maksssksksss219
+Duplicate maksssksksss690
+Duplicate maksssksksss775
+excluded boxes Counter({'with_mask': 624, 'without_mask': 157, 'mask_weared_incorrect': 123})
+train 527 Counter({0: 1843, 1: 392})
+val 113 Counter({0: 395, 1: 68})
+test 113 Counter({0: 347, 1: 99})
